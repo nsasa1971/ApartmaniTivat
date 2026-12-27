@@ -1,6 +1,6 @@
 // Service worker za /admin: offline ljuska aplikacije.
 // Podaci (rezervacije) se čuvaju u Firestore offline kešu (IndexedDB), a ne ovdje.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `tgh-admin-shell-${VERSION}`;
 const RUNTIME = `tgh-admin-runtime-${VERSION}`;
 

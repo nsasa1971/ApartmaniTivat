@@ -39,11 +39,11 @@ test('status: uspješna sinhronizacija prije X min, sa brojem blokova po apartma
   assert.equal(syncStatus({ lastSuccessAt: at(125), lastError: null }, NOW).text, 'Booking sinhronizovan prije 2 h 5 min');
 });
 
-test('status: upozorenje ako je prošlo više od 3 sata ili postoji greška', () => {
+test('status: upozorenje ako je prošlo više od 8 sati ili postoji greška', () => {
   assert.equal(syncStatus({ lastSuccessAt: at(STALE_AFTER_MIN), lastError: null }, NOW).level, 'ok');
   const stale = syncStatus({ lastSuccessAt: at(STALE_AFTER_MIN + 1), lastError: null }, NOW);
   assert.equal(stale.level, 'warn');
-  assert.match(stale.text, /prije 3 h 1 min/);
+  assert.match(stale.text, /prije 8 h 1 min/);
   const err = syncStatus({ lastSuccessAt: at(5), lastError: 'olive: Preuzimanje nije uspjelo (HTTP 403).' }, NOW);
   assert.equal(err.level, 'warn');
   assert.match(err.text, /HTTP 403/);
