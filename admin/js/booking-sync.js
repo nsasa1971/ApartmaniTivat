@@ -2,7 +2,7 @@
 // Čiste funkcije (bez DOM-a) – testirane u tests/booking-sync-admin.test.mjs.
 import { esc } from './ui.js';
 
-export const STALE_AFTER_MIN = 180; // upozorenje ako je prošlo više od 3 sata
+export const STALE_AFTER_MIN = 480; // upozorenje ako je prošlo više od 8 sati (GitHub zakazana pokretanja često kasne)
 
 /**
  * Blokovi koje treba prikazati. Blok sa Bookinga koji je u cijelosti pokriven ručnom rezervacijom

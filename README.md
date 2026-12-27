@@ -190,14 +190,14 @@ Aplikacija radi i bez interneta (ljuska se kešira, a Firestore čuva podatke u 
 
 ## Sinhronizacija Booking.com kalendara (iCal)
 
-Zauzeti termini sa Bookinga se automatski upisuju u kolekciju `availability`, pa su vidljivi na javnom kalendaru sajta i (drugom bojom, samo za čitanje) u adminu. Sinhronizaciju radi skripta `scripts/sync-booking.mjs`, koju GitHub Actions (`.github/workflows/sync-booking.yml`) pokreće svakih 30 minuta. Ne utiče na sajt: paketi `node-ical` i `firebase-admin` su samo dev zavisnosti.
+Zauzeti termini sa Bookinga se automatski upisuju u kolekciju `availability`, pa su vidljivi na javnom kalendaru sajta i (drugom bojom, samo za čitanje) u adminu. Sinhronizaciju radi skripta `scripts/sync-booking.mjs`, koju GitHub Actions (`.github/workflows/sync-booking.yml`) pokreće jednom na sat (u 17. minuti). GitHub zakazana pokretanja često kasne, pa je razmak u praksi nekoliko sati. Ne utiče na sajt: paketi `node-ical` i `firebase-admin` su samo dev zavisnosti.
 
 **Pravila rada**
 - Svaki događaj iz feeda je zauzet period; dan odlaska je slobodan (DTEND je isključiv, kao i u ostatku aplikacije).
 - Upisuju se samo datumi (`apartmentId`, `from`, `to`, `bookingId`, `source: 'booking'`), ID dokumenta je `booking-ical-{apartman}-{od}-{do}`.
 - Brišu se samo dokumenti sa `source === 'booking'` kojih više nema u feedu tog apartmana. Rezervacije sa sajta i ručni unosi se nikad ne dodiruju.
 - Ako preuzimanje ili parsiranje feeda ne uspije (greška mreže, status različit od 200, sadržaj nije VCALENDAR), taj apartman se preskače i postojeći Booking blokovi ostaju. Greška se upisuje u log i u status.
-- Status se upisuje u `meta/bookingSync` (`lastSuccessAt`, `lastError`, broj blokova po apartmanu). Admin prikazuje „Booking sinhronizovan prije X min“ i upozorava ako je prošlo više od 3 sata ili postoji greška.
+- Status se upisuje u `meta/bookingSync` (`lastSuccessAt`, `lastError`, broj blokova po apartmanu). Admin prikazuje „Booking sinhronizovan prije X min“ i upozorava ako je prošlo više od 8 sati ili postoji greška.
 
 **1. Servisni nalog i tajne (jednom)**
 1. Firebase konzola → Project settings → Service accounts → *Generate new private key*. Cijeli preuzeti JSON fajl je vrijednost tajne `FIREBASE_SERVICE_ACCOUNT`. Fajl ne ide u repozitorijum.
@@ -219,7 +219,7 @@ Zauzeti termini sa Bookinga se automatski upisuju u kolekciju `availability`, pa
 3. Lokalno: `FIREBASE_SERVICE_ACCOUNT='...' BOOKING_ICAL_OLIVE='...' BOOKING_ICAL_LAVANDA='...' BOOKING_ICAL_LEMONI='...' node scripts/sync-booking.mjs --dry-run`. Bez `FIREBASE_SERVICE_ACCOUNT` dry-run samo parsira feedove.
 4. Testovi parsera: `npm test` (`tests/booking-ical.test.mjs`).
 
-**Zakazani workflow i neaktivnost.** Zakazano pokretanje radi samo na glavnoj grani (`main`). GitHub u javnom repozitorijumu automatski gasi zakazane workflowe kad 60 dana nema aktivnosti (commitova); tada sinhronizacija prestane da se pokreće, a admin upozori da je prošlo više od 3 sata. Zato postoji `.github/workflows/keepalive.yml`: 1. i 15. u mjesecu preko GitHub API-ja ponovo uključuje `sync-booking.yml` (i sam sebe). To se računa kao aktivnost i resetuje rok, a ne pravi commit, pa ne pokreće Netlify build. Workflow ima samo dozvolu `actions: write` i ne koristi tajne. Ako ga GitHub ipak isključi (u Actions piše „This scheduled workflow is disabled…“), ponovo se uključuje u Actions → izabrati workflow → *Enable workflow*, a keepalive se može pokrenuti i ručno (*Run workflow*).
+**Zakazani workflow i neaktivnost.** Zakazano pokretanje radi samo na glavnoj grani (`main`). GitHub u javnom repozitorijumu automatski gasi zakazane workflowe kad 60 dana nema aktivnosti (commitova); tada sinhronizacija prestane da se pokreće, a admin upozori da je prošlo više od 8 sati. Zato postoji `.github/workflows/keepalive.yml`: 1. i 15. u mjesecu preko GitHub API-ja ponovo uključuje `sync-booking.yml` (i sam sebe). To se računa kao aktivnost i resetuje rok, a ne pravi commit, pa ne pokreće Netlify build. Workflow ima samo dozvolu `actions: write` i ne koristi tajne. Ako ga GitHub ipak isključi (u Actions piše „This scheduled workflow is disabled…“), ponovo se uključuje u Actions → izabrati workflow → *Enable workflow*, a keepalive se može pokrenuti i ručno (*Run workflow*).
 
 ## Deploy (Netlify)
 
