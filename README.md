@@ -219,7 +219,7 @@ Zauzeti termini sa Bookinga se automatski upisuju u kolekciju `availability`, pa
 3. Lokalno: `FIREBASE_SERVICE_ACCOUNT='...' BOOKING_ICAL_OLIVE='...' BOOKING_ICAL_LAVANDA='...' BOOKING_ICAL_LEMONI='...' node scripts/sync-booking.mjs --dry-run`. Bez `FIREBASE_SERVICE_ACCOUNT` dry-run samo parsira feedove.
 4. Testovi parsera: `npm test` (`tests/booking-ical.test.mjs`).
 
-**Zakazani workflow i neaktivnost.** Zakazano pokretanje radi samo na glavnoj grani (`main`), pa počinje tek kad se ovaj kod spoji. Ako je repozitorijum javan, GitHub automatski gasi zakazane workflow-e kad 60 dana nema aktivnosti u repozitorijumu (commitova). Tada se sinhronizacija prestane pokretati, a admin upozori da je prošlo više od 3 sata. Ponovo se uključuje u Actions → *Sinhronizacija Booking kalendara* → *Enable workflow* (ili bilo kojim novim commit-om na `main`).
+**Zakazani workflow i neaktivnost.** Zakazano pokretanje radi samo na glavnoj grani (`main`). GitHub u javnom repozitorijumu automatski gasi zakazane workflowe kad 60 dana nema aktivnosti (commitova); tada sinhronizacija prestane da se pokreće, a admin upozori da je prošlo više od 3 sata. Zato postoji `.github/workflows/keepalive.yml`: 1. i 15. u mjesecu preko GitHub API-ja ponovo uključuje `sync-booking.yml` (i sam sebe). To se računa kao aktivnost i resetuje rok, a ne pravi commit, pa ne pokreće Netlify build. Workflow ima samo dozvolu `actions: write` i ne koristi tajne. Ako ga GitHub ipak isključi (u Actions piše „This scheduled workflow is disabled…“), ponovo se uključuje u Actions → izabrati workflow → *Enable workflow*, a keepalive se može pokrenuti i ručno (*Run workflow*).
 
 ## Deploy (Netlify)
 

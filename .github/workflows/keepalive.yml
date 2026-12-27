@@ -1,0 +1,29 @@
+name: Keepalive zakazanih workflowa
+
+# GitHub gasi zakazane workflowe u javnom repozitorijumu kad 60 dana nema aktivnosti (commitova).
+# Ponovno uključivanje workflowa preko API-ja računa se kao aktivnost i resetuje taj rok,
+# pa se ovdje bez commitova (i bez Netlify builda) održava sync-booking.yml, a i ovaj workflow sam sebe.
+# 1. i 15. u mjesecu: GitHub zna da kasni ili preskoči pokretanje, a rok je 60 dana.
+on:
+  schedule:
+    - cron: '23 5 1,15 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # samo za poziv „enable workflow“; bez pristupa kodu i bez tajni
+    steps:
+      - name: Ponovo uključi workflowe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for wf in sync-booking.yml keepalive.yml; do
+            gh api -X PUT "repos/$REPO/actions/workflows/$wf/enable"
+            echo "Uključen: $wf"
+          done
