@@ -58,7 +58,7 @@ const guestsIcon = `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke=
 
 
 // ---------- Navigacija ----------
-/** Glavni meni: 6 stavki; Plaže, Znamenitosti, Hrana i Savjeti (blog) su u padajućem "Okolina". */
+/** Glavni meni: 7 stavki; Plaže, Znamenitosti i Hrana su u padajućem "Okolina", a Blog je samostalna stavka. */
 export function navTree() {
   const { food, sights } = c.extraSections;
   return [
@@ -72,9 +72,9 @@ export function navTree() {
         { key: 'nav.beaches', href: '#plaze' },
         ...(sights.enabled ? [{ key: 'nav.sights', href: `#${sights.id}` }] : []),
         ...(food.enabled ? [{ key: 'nav.food', href: `#${food.id}` }] : []),
-        { key: 'nav.blog', href: blogIndexPath(getLang()) },
       ],
     },
+    { key: 'nav.blog', href: blogIndexPath(getLang()) },
     { key: 'nav.contact', href: '#kontakt' },
   ];
 }

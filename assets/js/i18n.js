@@ -122,7 +122,7 @@ const T = {
   'apt.parking': ['Parking', 'Parking', 'Парковка'],
 
   // blog
-  'nav.blog': ['Savjeti', 'Tips', 'Советы'],
+  'nav.blog': ['Blog', 'Blog', 'Блог'],
   'nav.around': ['Okolina', 'Around Tivat', 'Окрестности'],
   'blog.title': ['Savjeti za boravak u Tivtu', 'Travel tips for Tivat', 'Советы для отдыха в Тивате'],
   'sights.guide': ['Cijeli vodič', 'Full guide', 'Полный гид'],
