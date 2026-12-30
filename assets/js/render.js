@@ -762,10 +762,14 @@ function overlays() {
 }
 
 /** Kompletan sadržaj <div id="app"> na traženom jeziku (default sr). */
+/** Putanje u HTML-u su od korijena sajta (/assets/…, /politika-privatnosti.html): isti markup radi na /, /en/ i /ru/. */
+const rootRelative = (html) =>
+  html.replace(/(?<![\w/.\-])assets\//g, '/assets/').replace(/href="([a-z0-9-]+\.html)"/g, 'href="/$1"');
+
 export function renderApp(lang = 'sr') {
   setLang(lang);
   c = localizedContent(lang);
-  return toWebp(`
+  return rootRelative(toWebp(`
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[200] focus:bg-white focus:px-4 focus:py-2">${t('aria.skip')}</a>
 ${header()}
 
@@ -790,5 +794,5 @@ ${map()}
 
 ${footer()}
 ${overlays()}
-`);
+`));
 }

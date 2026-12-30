@@ -5,33 +5,30 @@ import { initBooking } from './booking.js';
 import { initLightbox } from './lightbox.js';
 import { initAvailability } from './availability-widget.js';
 import { initHero } from './hero.js';
+import { homePath } from './blog-content.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 // ============ JEZIK + SADRŽAJ: sekcije se generišu iz content.js (+ content.i18n.js) ============
-// build skripta već upisuje isti HTML (srpski) u index.html (SEO, brz prvi prikaz).
-// Za srpski se HTML ponovo generiše samo ako se content.js promijenio posle builda;
-// za en/ru se sadržaj uvijek renderuje na izabranom jeziku (izbor se pamti, promjena = osvježavanje).
-const storage = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* privatni režim */ } },
-};
+// Jezik određuje adresa: / (crnogorski), /en/ (engleski), /ru/ (ruski). Build upisuje prerenderovan HTML
+// na svaku od te tri adrese (SEO, brz prvi prikaz); ovdje se HTML ponovo generiše samo ako se sadržaj
+// promijenio posle builda (hash se ne poklapa).
 const supported = languages.map((l) => l.code);
-// link sa bloga (npr. /?lang=en) postavlja jezik i čisti adresu
+const homeUrl = (code) => homePath(code);
+// stari linkovi /?lang=en vode na /en/
 const qLang = new URLSearchParams(window.location.search).get('lang');
-if (qLang && supported.includes(qLang)) {
-  storage.set('lang', qLang);
-  window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+if (qLang && supported.includes(qLang) && window.location.pathname === '/') {
+  window.location.replace(homeUrl(qLang) + window.location.hash);
 }
-const saved = storage.get('lang');
-const lang = saved && supported.includes(saved) ? saved : defaultLang;
+const pathLang = supported.find((code) => code !== defaultLang && window.location.pathname.startsWith(homeUrl(code)));
+const lang = pathLang ?? defaultLang;
 
 // build upisuje data-img="webp" kad su napravljene .webp slike; isti format mora i ovdje da bi HTML bio identičan prerenderovanom
 setImageFormat(document.documentElement.dataset.img);
 const app = $('#app');
 const html = renderApp(lang);
-if (lang !== defaultLang || app.dataset.hash !== hash(html)) app.innerHTML = html;
+if (app.dataset.hash !== hash(html)) app.innerHTML = html;
 applyLanguage(lang, app);
 if (lang !== defaultLang) document.title = localizedContent(lang).site.title;
 document.documentElement.classList.remove('lang-pending');
@@ -60,8 +57,7 @@ $$('[data-lang]').forEach((btn) =>
   btn.addEventListener('click', () => {
     setLangOpen(false);
     if (btn.dataset.lang === lang) return;
-    storage.set('lang', btn.dataset.lang);
-    window.location.reload();
+    window.location.href = homeUrl(btn.dataset.lang) + window.location.hash;
   })
 );
 

@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://apartmanigardentivat.com/</loc></url>
+  <url><loc>https://apartmanigardentivat.com/</loc>
+    <xhtml:link rel="alternate" hreflang="sr-Latn-ME" href="https://apartmanigardentivat.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://apartmanigardentivat.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://apartmanigardentivat.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apartmanigardentivat.com/"/>
+  </url>
+  <url><loc>https://apartmanigardentivat.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="sr-Latn-ME" href="https://apartmanigardentivat.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://apartmanigardentivat.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://apartmanigardentivat.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apartmanigardentivat.com/"/>
+  </url>
+  <url><loc>https://apartmanigardentivat.com/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="sr-Latn-ME" href="https://apartmanigardentivat.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://apartmanigardentivat.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://apartmanigardentivat.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://apartmanigardentivat.com/"/>
+  </url>
   <url><loc>https://apartmanigardentivat.com/politika-privatnosti.html</loc></url>
   <url><loc>https://apartmanigardentivat.com/blog/</loc>
     <xhtml:link rel="alternate" hreflang="sr-Latn-ME" href="https://apartmanigardentivat.com/blog/"/>
