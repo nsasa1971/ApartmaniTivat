@@ -9,6 +9,7 @@ import { allPosts as posts } from './guides-content.js';
 import { t, languages } from './i18n.js';
 import { localizedContent } from './content.i18n.js';
 import { esc, toWebp } from './render.js';
+import { featuredIds } from './blog-featured.js';
 
 const HTML_LANG = { sr: 'sr-Latn-ME', en: 'en', ru: 'ru' };
 const DATE_LOCALE = { sr: 'sr-Latn', en: 'en-GB', ru: 'ru-RU' };
@@ -183,10 +184,13 @@ const card = (post, lang) => `
           <a href="${postPath(post, lang)}" class="block overflow-hidden">
             <img src="/${esc(post.image.src)}" width="${post.image.width}" height="${post.image.height}" loading="lazy" decoding="async" alt="${esc(post[lang].imageAlt)}" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]">
           </a>
-          <h2 class="mt-4 font-display text-[22px] leading-snug text-ink"><a href="${postPath(post, lang)}" class="hover:underline">${esc(post[lang].title)}</a></h2>
+          <h2 class="mt-4 font-display text-[22px] leading-snug text-ink"><a href="${postPath(post, lang)}" class="hover:underline">${esc(post[lang].h1 ?? post[lang].title)}</a></h2>
           <p class="mt-2 font-sans text-sm leading-7 text-body">${esc(post[lang].excerpt)}</p>
           <a href="${postPath(post, lang)}" class="mt-3 inline-flex items-center gap-2 font-sans text-sm font-bold text-ink hover:underline">${tr('blog.read', lang)} <span aria-hidden="true">→</span></a>
         </article>`;
+
+/** Istaknuti SEO članci idu prvi, ostali po redu iz blog-content.js. */
+const orderedPosts = () => [...featuredIds.map((id) => posts.find((x) => x.id === id)), ...posts.filter((x) => !featuredIds.includes(x.id))];
 
 /** Spisak članaka: /blog/, /en/blog/, /ru/blog/ */
 export function renderBlogIndexPage(lang, base) {
@@ -196,7 +200,7 @@ export function renderBlogIndexPage(lang, base) {
     <div class="container max-w-page py-12 md:py-16">
       <h1 class="mb-4 text-center font-display text-[32px] leading-tight text-ink md:text-[46px]">${esc(blog.title[lang])}</h1>
       <p class="mx-auto mb-12 max-w-2xl text-center font-sans text-lg text-body">${esc(blog.description[lang])}</p>
-      <div class="grid gap-x-6 gap-y-12 md:grid-cols-3">${posts.map((p) => card(p, lang)).join('')}
+      <div class="grid gap-x-6 gap-y-12 md:grid-cols-3">${orderedPosts().map((p) => card(p, lang)).join('')}
       </div>
     </div>`;
   return page({
