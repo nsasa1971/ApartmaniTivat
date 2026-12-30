@@ -189,7 +189,7 @@ const entries = [
   `  <url><loc>${esc(`${base}/${c.footer.privacyHref}`)}</loc></url>`,
   ...blogLangs.map((l) => `  <url><loc>${esc(base + blogIndexPath(l))}</loc>\n${alt(blogIndexPath)}\n  </url>`),
   ...posts.flatMap((post) =>
-    blogLangs.map((l) => `  <url><loc>${esc(base + postPath(post, l))}</loc><lastmod>${post.date}</lastmod>\n${alt((x) => postPath(post, x))}\n  </url>`)
+    blogLangs.map((l) => `  <url><loc>${esc(base + postPath(post, l))}</loc><lastmod>${post.modified ?? post.date}</lastmod>\n${alt((x) => postPath(post, x))}\n  </url>`)
   ),
 ];
 await writeFile(

@@ -7,6 +7,7 @@ import * as c from './content.js';
 import { blog, blogLangs, blogIndexPath, postPath, homeHref } from './blog-content.js';
 import { allPosts as posts } from './guides-content.js';
 import { t, languages } from './i18n.js';
+import { localizedContent } from './content.i18n.js';
 import { esc, toWebp } from './render.js';
 
 const HTML_LANG = { sr: 'sr-Latn-ME', en: 'en', ru: 'ru' };
@@ -14,6 +15,53 @@ const DATE_LOCALE = { sr: 'sr-Latn', en: 'en-GB', ru: 'ru-RU' };
 const OG_LOCALE = { sr: 'sr_ME', en: 'en_GB', ru: 'ru_RU' };
 
 const tr = (key, lang, vars) => t(key, vars, lang);
+
+/** <title>: SEO naslov (ako postoji) sa nazivom brenda samo ako stane u 60 znakova. */
+const titleTag = (p) => {
+  if (!p.seoTitle) return `${p.title} – ${c.site.brand}`;
+  const withBrand = `${p.seoTitle} – ${c.site.brand}`;
+  return withBrand.length <= 60 ? withBrand : p.seoTitle;
+};
+
+/** Blok "Smještaj u Tivtu": linkovi na tri apartmana (sidra na početnoj) + dugme za provjeru termina. */
+const stayBlock = (lang) => {
+  const apts = localizedContent(lang).apartments;
+  return `
+      <aside class="mt-12 bg-mist p-6 md:p-10" aria-labelledby="stay">
+        <h2 id="stay" class="text-center font-display text-[26px] leading-tight text-ink">${tr('blog.stayTitle', lang)}</h2>
+        <p class="mx-auto mt-3 max-w-xl text-center font-sans text-base text-body">${tr('blog.stayText', lang)}</p>
+        <ul class="mt-6 grid gap-3 md:grid-cols-3">
+          ${apts
+            .map(
+              (a) => `<li><a href="${homeHref(lang, `#apartman-${a.id}`)}" class="block bg-white p-4 text-center font-sans hover:underline"><span class="block text-lg font-bold text-ink">${esc(a.fullName ?? a.name)}</span><span class="block text-sm text-body">${esc(a.area)} · ${esc(a.guests)}</span></a></li>`
+            )
+            .join('\n          ')}
+        </ul>
+        <p class="mt-6 text-center"><a href="${homeHref(lang, '#dostupnost-anchor')}" class="inline-block bg-ink px-8 py-4 font-sans text-sm font-bold uppercase tracking-wide text-white transition hover:bg-charcoal">${tr('blog.ctaButton', lang)}</a></p>
+      </aside>`;
+};
+
+/** Vidljiv FAQ blok (pitanja i odgovori su isti tekst kao u FAQPage JSON-LD). */
+const faqBlock = (p, lang) =>
+  p.faq?.length
+    ? `
+      <section class="mt-12" aria-labelledby="faq">
+        <h2 id="faq" class="mb-4 font-display text-[26px] leading-tight text-ink md:text-[30px]">${esc(p.faqTitle ?? tr('blog.faq', lang))}</h2>
+        <dl class="space-y-5 font-sans text-base leading-8 text-ink md:text-lg md:leading-9">
+          ${p.faq.map((f) => `<div><dt class="font-bold">${esc(f.q)}</dt><dd class="mt-1">${esc(f.a)}</dd></div>`).join('\n          ')}
+        </dl>
+      </section>`
+    : '';
+
+const faqJsonLd = (p, lang) =>
+  p.faq?.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: HTML_LANG[lang],
+        mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }
+    : null;
 const abs = (base, p) => `${base}${p.startsWith('/') ? '' : '/'}${p}`;
 const fmtDate = (iso, lang) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(DATE_LOCALE[lang], { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -177,23 +225,22 @@ export function renderPostPage(post, lang, base) {
   const p = post[lang];
   const alternates = Object.fromEntries(blogLangs.map((l) => [l, postPath(post, l)]));
   const url = abs(base, postPath(post, lang));
-  const related = posts.filter((x) => x.id !== post.id).slice(0, 3);
+  const related = post.related
+    ? post.related.map((id) => posts.find((x) => x.id === id)).filter(Boolean)
+    : posts.filter((x) => x.id !== post.id).slice(0, 3);
   const main = `
     <article class="container max-w-[860px] py-10 md:py-14">
       <nav class="mb-6 font-sans text-sm text-body" aria-label="breadcrumb">
         <a href="${blogIndexPath(lang)}" class="underline hover:no-underline">${esc(tr('nav.blog', lang))}</a> <span aria-hidden="true">/</span> <span>${esc(p.title)}</span>
       </nav>
-      <h1 class="font-display text-[30px] leading-tight text-ink md:text-[44px]">${esc(p.title)}</h1>
+      <h1 class="font-display text-[30px] leading-tight text-ink md:text-[44px]">${esc(p.h1 ?? p.title)}</h1>
       <p class="mb-8 mt-3 font-sans text-sm text-body"><time datetime="${post.date}">${esc(fmtDate(post.date, lang))}</time></p>
       <img src="/${esc(post.image.src)}" width="${post.image.width}" height="${post.image.height}" alt="${esc(p.imageAlt)}" fetchpriority="high" class="mb-8 aspect-[4/3] w-full object-cover md:aspect-[16/9]">
       <div class="font-sans text-base leading-8 text-ink md:text-lg md:leading-9">
         ${renderBlocks(p.body)}
       </div>
-      <aside class="mt-12 bg-mist p-6 text-center md:p-10">
-        <h2 class="font-display text-[26px] leading-tight text-ink">${tr('blog.ctaTitle', lang)}</h2>
-        <p class="mx-auto mt-3 max-w-xl font-sans text-base text-body">${tr('blog.ctaText', lang)}</p>
-        <a href="${homeHref(lang, '#dostupnost-anchor')}" class="mt-6 inline-block bg-ink px-8 py-4 font-sans text-sm font-bold uppercase tracking-wide text-white transition hover:bg-charcoal">${tr('blog.ctaButton', lang)}</a>
-      </aside>
+${faqBlock(p, lang)}
+${stayBlock(lang)}
     </article>
     <section class="container max-w-page" aria-labelledby="related">
       <h2 id="related" class="mb-8 text-center font-display text-[26px] leading-tight text-ink">${tr('blog.related', lang)}</h2>
@@ -203,25 +250,28 @@ export function renderPostPage(post, lang, base) {
   return page({
     lang,
     base,
-    title: `${p.title} – ${c.site.brand}`,
+    title: titleTag(p),
     description: p.description,
     path: postPath(post, lang),
     alternates,
     image: post.image,
     ogType: 'article',
-    jsonLd: {
+    jsonLd: [
+      {
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: p.title,
+      headline: p.h1 ?? p.title,
       description: p.description,
       image: abs(base, post.image.src),
       datePublished: post.date,
-      dateModified: post.date,
+      dateModified: post.modified ?? post.date,
       inLanguage: HTML_LANG[lang],
       mainEntityOfPage: url,
       author: { '@type': 'Organization', name: c.site.brand },
       publisher: { '@type': 'Organization', name: c.site.brand, logo: { '@type': 'ImageObject', url: abs(base, c.logo.src) } },
     },
+      faqJsonLd(p, lang),
+    ].filter(Boolean),
     main,
   });
 }
