@@ -17,6 +17,8 @@
 //  članku (isti indeksi u sva tri jezika, pa raspored blokova ostaje isti).
 // ============================================================
 
+import { H1 } from './blog-featured.js';
+
 export const MODIFIED = '2026-12-30';
 
 export const seo = {
@@ -26,7 +28,7 @@ export const seo = {
     related: ['plaze-lustica', 'vodic-kotor', 'vodic-budva'],
     sr: {
       seoTitle: 'Šta videti u Tivtu: znamenitosti i plan za jedan dan',
-      h1: 'Šta videti u Tivtu: vodič kroz znamenitosti i plan za jedan dan',
+      h1: H1['vodic-tivat'].sr,
       description:
         'Šta videti u Tivtu: Porto Montenegro, Buća-Luković, podmornica „Heroj“, gradski park i Gornja Lastva. Praktični savjeti i plan za jedan dan.',
       insert: [
@@ -42,7 +44,7 @@ export const seo = {
     },
     en: {
       seoTitle: 'What to See in Tivat: Sights & a One-Day Plan',
-      h1: 'What to See in Tivat: Sights, Tips and a One-Day Plan',
+      h1: H1['vodic-tivat'].en,
       description:
         'What to see in Tivat, Montenegro: Porto Montenegro, Buća-Luković, the submarine “Heroj”, the town park and Gornja Lastva, plus a one-day plan.',
       insert: [
@@ -58,7 +60,7 @@ export const seo = {
     },
     ru: {
       seoTitle: 'Что посмотреть в Тивате: достопримечательности и план',
-      h1: 'Что посмотреть в Тивате: достопримечательности и план на день',
+      h1: H1['vodic-tivat'].ru,
       description:
         'Что посмотреть в Тивате: Порто Монтенегро, Буча-Лукович, подводная лодка «Герой», городской парк и Горня-Ластва. Советы и план на один день.',
       insert: [
@@ -80,7 +82,7 @@ export const seo = {
     related: ['vodic-tivat', 'porodice', 'kako-doci'],
     sr: {
       seoTitle: 'Plaže u Tivtu: najljepše plaže u okolini i na Luštici',
-      h1: 'Najljepše plaže u Tivtu i okolini',
+      h1: H1['plaze-lustica'].sr,
       description:
         'Plaže u Tivtu i na Luštici: Plavi horizonti, Kalardovo, Župa, Almara i Ponta Seljanovo. Koje su pješčane, šta je za djecu i kako izbjeći gužvu.',
       insert: [
@@ -97,7 +99,7 @@ export const seo = {
     },
     en: {
       seoTitle: 'Tivat Beaches: Best Beaches Near Tivat, Montenegro',
-      h1: 'Tivat Beaches: the Best Beaches in and around Tivat, Montenegro',
+      h1: H1['plaze-lustica'].en,
       description:
         'Tivat beaches in Montenegro: Plavi Horizonti, Kalardovo, Župa, Almara and Ponta Seljanovo. Which are sandy, best for kids, and how to avoid crowds.',
       insert: [
@@ -114,7 +116,7 @@ export const seo = {
     },
     ru: {
       seoTitle: 'Пляжи Тивата: лучшие пляжи рядом с Тиватом и на Луштице',
-      h1: 'Пляжи Тивата: лучшие пляжи в Тивате и окрестностях',
+      h1: H1['plaze-lustica'].ru,
       description:
         'Пляжи Тивата и Луштицы: Плави-Хоризонти, Калардово, Жупа, Альмара и Понта-Сельяново. Где песок, куда с детьми и как избежать толп.',
       insert: [
@@ -137,7 +139,7 @@ export const seo = {
     related: ['vodic-kotor', 'izlet-njegusi', 'vodic-tivat'],
     sr: {
       seoTitle: 'Tivat – Budva: izlet iz Tivta, put i šta videti u Budvi',
-      h1: 'Tivat – Budva: kako doći i šta videti u Budvi (izlet za jedan dan)',
+      h1: H1['vodic-budva'].sr,
       description:
         'Tivat – Budva: oko 30 minuta vožnje od naših apartmana. Autobus ili auto, gužve, parking, Stari grad, Mogren i plan izleta za jedan dan.',
       insert: [
@@ -153,7 +155,7 @@ export const seo = {
     },
     en: {
       seoTitle: 'Tivat to Budva: Day Trip, Getting There & What to See',
-      h1: 'Tivat to Budva: How to Get There and What to See in a Day',
+      h1: H1['vodic-budva'].en,
       description:
         'Tivat to Budva is about 30 minutes by car from our apartments. Bus or car, traffic, parking, the Old Town, Mogren and a one-day plan.',
       insert: [
@@ -169,7 +171,7 @@ export const seo = {
     },
     ru: {
       seoTitle: 'Из Тивата в Будву: дорога, поездка на день, что смотреть',
-      h1: 'Тиват — Будва: как добраться и что посмотреть за день',
+      h1: H1['vodic-budva'].ru,
       description:
         'Из Тивата в Будву около 30 минут на машине от наших апартаментов. Автобус или авто, пробки, парковка, Старый город, Могрен и план на день.',
       insert: [

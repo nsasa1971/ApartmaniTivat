@@ -101,3 +101,32 @@ test('sidra apartmana iz bloka "Smještaj" postoje na početnoj stranici', () =>
   const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   for (const apt of ['olive', 'lavanda', 'lemoni']) assert.ok(home.includes(`id="apartman-${apt}"`), apt);
 });
+
+// ---------- istaknuti članci: prvi na /blog/ i u sekciji "Savjeti" na početnoj ----------
+import { featuredIds, H1, guideCards } from '../assets/js/blog-featured.js';
+
+test('istaknuti članci: prvi na spisku bloga, sa H1 kao naslovom kartice', () => {
+  assert.deepEqual([...featuredIds].sort(), [...SEO_IDS].sort());
+  for (const l of blogLangs) {
+    const html = renderBlogIndexPage(l, BASE);
+    const hrefs = [...html.matchAll(/<h2[^>]*><a href="([^"]*)"/g)].map((m) => m[1]);
+    assert.equal(hrefs.length, posts.length);
+    featuredIds.forEach((id, i) => assert.equal(hrefs[i], postPath(posts.find((x) => x.id === id), l), `${l} pozicija ${i + 1}`));
+    for (const id of featuredIds) assert.ok(html.includes(`>${H1[id][l].replace(/&/g, '&amp;')}</a></h2>`), `${l} ${id} naslov kartice`);
+  }
+});
+
+test('istaknuti članci: podaci za kartice na početnoj odgovaraju člancima i stoje u index.html', () => {
+  for (const id of Object.keys(guideCards)) {
+    const p = posts.find((x) => x.id === id);
+    assert.deepEqual(guideCards[id].image, p.image, `${id} slika`);
+    for (const l of blogLangs) {
+      assert.equal(guideCards[id][l].slug, p[l].slug, `${id}/${l} slug`);
+      assert.equal(guideCards[id][l].excerpt, p[l].excerpt, `${id}/${l} excerpt`);
+      assert.equal(guideCards[id][l].imageAlt, p[l].imageAlt, `${id}/${l} imageAlt`);
+    }
+  }
+  for (const id of featuredIds) for (const l of blogLangs) assert.equal(posts.find((x) => x.id === id)[l].h1, H1[id][l]);
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const id of featuredIds) assert.ok(home.includes(`href="${postPath(posts.find((x) => x.id === id), 'sr')}"`), `početna: ${id}`);
+});

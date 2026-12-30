@@ -8,6 +8,7 @@ import { localizedContent } from './content.i18n.js';
 import { t, languages, setLang, getLang } from './i18n.js';
 import { isFirebaseConfigured } from './firebase-config.js';
 import { posts, blogIndexPath, postPath, guidePath } from './blog-content.js';
+import { featuredIds, H1, guideCards } from './blog-featured.js';
 
 // sadržaj na trenutnom jeziku (postavlja ga renderApp)
 let c = base;
@@ -528,7 +529,7 @@ export function contactLinks() {
 
 export const fullAddress = () => [c.contact.address, c.contact.city, c.contact.countryName].filter(Boolean).join(', ');
 
-// ---------- Savjeti (blog): tri najnovija članka, interni linkovi ka stranicama bloga ----------
+// ---------- Savjeti (blog): tri istaknuta SEO članka (blog-featured.js), interni linkovi ka stranicama bloga ----------
 function blogSection() {
   const lang = getLang();
   return `
@@ -536,12 +537,12 @@ function blogSection() {
       <div class="container max-w-page">
         <h2 class="mb-12 text-center font-display text-[30px] leading-tight text-[#1F2F25]">${t('blog.title')}</h2>
         <div class="grid gap-6 md:grid-cols-3">
-          ${posts
-            .slice(0, 3)
+          ${featuredIds
+            .map((id) => posts.find((x) => x.id === id) ?? guideCards[id])
             .map(
               (p) => `<article class="group reveal flex flex-col">
             <a href="${postPath(p, lang)}" class="block overflow-hidden"><img src="${esc(p.image.src)}" width="${p.image.width}" height="${p.image.height}" loading="lazy" decoding="async" alt="${esc(p[lang].imageAlt)}" class="img-muted w-full"></a>
-            <h3 class="mt-5 font-sans text-xl font-bold leading-snug text-ink"><a href="${postPath(p, lang)}" class="hover:underline">${esc(p[lang].title)}</a></h3>
+            <h3 class="mt-5 font-sans text-xl font-bold leading-snug text-ink"><a href="${postPath(p, lang)}" class="hover:underline">${esc(H1[p.id]?.[lang] ?? p[lang].title)}</a></h3>
             <p class="mt-2 font-sans text-sm leading-7 text-body">${esc(p[lang].excerpt)}</p>
             <a href="${postPath(p, lang)}" class="mt-3 font-sans text-sm font-bold text-ink hover:underline">${t('blog.read')} ${arrow}</a>
           </article>`
