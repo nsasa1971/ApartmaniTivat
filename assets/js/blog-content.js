@@ -544,6 +544,8 @@ const PREFIX = { sr: '', en: '/en', ru: '/ru' };
 export const blogLangs = ['sr', 'en', 'ru'];
 export const blogIndexPath = (lang) => `${PREFIX[lang] ?? ''}/blog/`;
 export const postPath = (post, lang) => `${PREFIX[lang] ?? ''}/blog/${post[lang].slug}.html`;
-/** Početna stranica na izabranom jeziku (jezik se prenosi parametrom ?lang=). */
-export const homeHref = (lang, hash = '') => `/${lang === 'sr' ? '' : `?lang=${lang}`}${hash}`;
+/** Putanja početne stranice na jeziku: / (crnogorski), /en/, /ru/. */
+export const homePath = (lang) => (lang === 'sr' || !PREFIX[lang] ? '/' : `${PREFIX[lang]}/`);
+/** Link na početnu na izabranom jeziku (opciono sa sidrom). */
+export const homeHref = (lang, hash = '') => `${homePath(lang)}${hash}`;
 export const guidePath = (id, lang) => `${PREFIX[lang] ?? ''}/blog/${guideSlugs[id][lang]}.html`;

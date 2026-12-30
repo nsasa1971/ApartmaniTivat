@@ -426,6 +426,9 @@ function merge(b, o) {
 }
 
 /** Sav sadržaj sajta na traženom jeziku (nepostojeći prevod = srpski). */
+// alt tekst slika plaža = prevedeni naziv plaže (u crnogorskom izvoru alt je naziv plaže)
+for (const tr of Object.values(translations)) for (const it of tr.beaches?.items ?? []) it.image = { ...(it.image ?? {}), alt: it.name };
+
 export function localizedContent(lang) {
   const plain = { ...base };
   const tr = translations[lang];

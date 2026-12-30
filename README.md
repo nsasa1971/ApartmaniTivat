@@ -78,7 +78,7 @@ Kad posjetilac u hero traci izabere datume i klikne „Pretraži“, sajt otvara
 
 ## Jezici (crnogorski, engleski, ruski)
 
-- Izbor jezika je padajuća lista sa zastavama u zaglavlju; izbor se pamti u pregledaču, a promjena osvježava stranicu.
+- Svaki jezik ima svoju adresu početne: `/` (crnogorski), `/en/` (engleski), `/ru/` (ruski). `npm run build` ih prerenderuje (`index.html`, `en/index.html`, `ru/index.html`) sa svojim `<title>`, opisom, canonical-om, `hreflang` oznakama, Open Graph i JSON-LD podacima, a `sitemap.xml` ih povezuje alternativama. Izbor jezika je padajuća lista sa zastavama u zaglavlju: promjena vodi na adresu tog jezika (sa istim sidrom). Stari linkovi `/?lang=en` i `/?lang=ru` preusmjeravaju se (301, `netlify.toml`) na `/en/` i `/ru/`.
 - Crnogorski tekstovi sekcija su u `assets/js/content.js`, a prevodi (en, ru) u `assets/js/content.i18n.js` – istom strukturom, samo polja koja se prevode. Ono što nije prevedeno ostaje na srpskom.
 - Dugmad, navigacija, labele i poruke forme su u `assets/js/i18n.js` (`'kljuc': [crnogorski, engleski, ruski]`).
 - Kad mijenjaš tekst u `content.js`, promijeni ga i u `content.i18n.js`. Test `npm test` provjerava da liste u prevodima imaju isti broj stavki.

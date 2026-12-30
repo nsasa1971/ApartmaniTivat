@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as c from '../assets/js/content.js';
 import { renderApp, hash, esc, isPlaceholder, setImageFormat, toWebp } from '../assets/js/render.js';
-import { blogLangs, blogIndexPath, postPath } from '../assets/js/blog-content.js';
+import { blogLangs, blogIndexPath, postPath, homePath } from '../assets/js/blog-content.js';
+import { localizedContent, translations } from '../assets/js/content.i18n.js';
 import { allPosts as posts } from '../assets/js/guides-content.js';
 import { renderBlogIndexPage, renderPostPage } from '../assets/js/blog-render.js';
 
@@ -48,46 +49,62 @@ if (isPlaceholder(base)) {
   console.warn('⚠  site.url u content.js je još placeholder – canonical, og:image i sitemap nisu pravi.');
 }
 
-// ---------- JSON-LD ----------
+// ---------- SEO <head> po jeziku: /, /en/, /ru/ ----------
 const nonPlaceholder = (v) => (isPlaceholder(v) ? undefined : v);
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'LodgingBusiness',
-  name: c.site.brand,
-  description: c.site.description,
-  url: `${base}/`,
-  image: abs(c.site.ogImage),
-  telephone: nonPlaceholder(c.contact.phone),
-  checkinTime: c.config.checkIn,
-  checkoutTime: c.config.checkOut,
-  email: nonPlaceholder(c.contact.email),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: c.contact.address,
-    addressLocality: c.contact.city,
-    addressCountry: c.contact.country,
-  },
-  geo: c.contact.lat && c.contact.lng ? { '@type': 'GeoCoordinates', latitude: c.contact.lat, longitude: c.contact.lng } : undefined,
-  sameAs: nonPlaceholder(c.social.instagram) ? [c.social.instagram] : undefined,
-  containsPlace: c.apartments.map((a) => ({
-    '@type': 'Apartment',
-    name: a.fullName ?? a.name,
-    description: a.summary,
-    floorSize: a.area ? { '@type': 'QuantitativeValue', value: parseFloat(a.area), unitCode: 'MTK' } : undefined,
-  })),
-};
-const ld = JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c');
+const HTML_LANG = { sr: 'sr-Latn-ME', en: 'en', ru: 'ru' };
+const OG_LOCALE = { sr: c.site.locale, en: 'en_GB', ru: 'ru_RU' };
+const homeUrl = (lang) => `${base}${homePath(lang)}`;
 
-const head = `<title>${esc(c.site.title)}</title>
-  <meta name="description" content="${esc(c.site.description)}">
+function homeJsonLd(lang) {
+  const L = localizedContent(lang);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LodgingBusiness',
+    name: c.site.brand,
+    description: L.site.description,
+    url: homeUrl(lang),
+    inLanguage: HTML_LANG[lang],
+    image: abs(c.site.ogImage),
+    telephone: nonPlaceholder(c.contact.phone),
+    checkinTime: c.config.checkIn,
+    checkoutTime: c.config.checkOut,
+    email: nonPlaceholder(c.contact.email),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: c.contact.address,
+      addressLocality: c.contact.city,
+      addressCountry: c.contact.country,
+    },
+    geo: c.contact.lat && c.contact.lng ? { '@type': 'GeoCoordinates', latitude: c.contact.lat, longitude: c.contact.lng } : undefined,
+    sameAs: nonPlaceholder(c.social.instagram) ? [c.social.instagram] : undefined,
+    containsPlace: L.apartments.map((a) => ({
+      '@type': 'Apartment',
+      name: a.fullName ?? a.name,
+      description: a.summary,
+      floorSize: a.area ? { '@type': 'QuantitativeValue', value: parseFloat(a.area), unitCode: 'MTK' } : undefined,
+    })),
+  };
+}
+
+function homeHead(lang) {
+  const L = localizedContent(lang);
+  const ogDescription = translations[lang]?.site?.ogDescription ?? (lang === 'sr' ? c.site.ogDescription : L.site.description);
+  const ld = JSON.stringify(homeJsonLd(lang), null, 2).replace(/</g, '\\u003c');
+  const hreflangs = [
+    ...blogLangs.map((l) => `<link rel="alternate" hreflang="${HTML_LANG[l]}" href="${esc(homeUrl(l))}">`),
+    `<link rel="alternate" hreflang="x-default" href="${esc(homeUrl('sr'))}">`,
+  ].join('\n  ');
+  return `<title>${esc(L.site.title)}</title>
+  <meta name="description" content="${esc(L.site.description)}">
   <meta name="theme-color" content="${esc(c.site.themeColor)}">
-  <link rel="canonical" href="${esc(base)}/">
+  <link rel="canonical" href="${esc(homeUrl(lang))}">
+  ${hreflangs}
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="${esc(c.site.locale)}">
+  <meta property="og:locale" content="${esc(OG_LOCALE[lang])}">
   <meta property="og:site_name" content="${esc(c.site.brand)}">
-  <meta property="og:title" content="${esc(c.site.title)}">
-  <meta property="og:description" content="${esc(c.site.ogDescription)}">
-  <meta property="og:url" content="${esc(base)}/">
+  <meta property="og:title" content="${esc(L.site.title)}">
+  <meta property="og:description" content="${esc(ogDescription)}">
+  <meta property="og:url" content="${esc(homeUrl(lang))}">
   <meta property="og:image" content="${esc(abs(c.site.ogImage))}">
   <meta property="og:image:secure_url" content="${esc(abs(c.site.ogImage))}">
   <meta property="og:image:type" content="image/jpeg">
@@ -96,9 +113,8 @@ const head = `<title>${esc(c.site.title)}</title>
   <meta property="og:image:alt" content="${esc(c.site.brand)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${esc(abs(c.site.ogImage))}">
-  <script>try{var l=localStorage.getItem('lang');if(l&&l!=='sr'){document.documentElement.classList.add('lang-pending');setTimeout(function(){document.documentElement.classList.remove('lang-pending')},3500)}}catch(e){}</script>
-  <link rel="preload" href="${esc(toWebp(c.hero.mobileSrc))}" as="image" media="(max-width: 767px)" fetchpriority="high">
-  <link rel="preload" href="${esc(toWebp(c.hero.image.src))}" as="image" media="(min-width: 768px)" fetchpriority="high">
+  <link rel="preload" href="/${esc(toWebp(c.hero.mobileSrc))}" as="image" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" href="/${esc(toWebp(c.hero.image.src))}" as="image" media="(min-width: 768px)" fetchpriority="high">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png">
@@ -108,6 +124,7 @@ const head = `<title>${esc(c.site.title)}</title>
   <script type="application/ld+json">
 ${ld}
   </script>`;
+}
 
 // ---------- index.html ----------
 const replaceBlock = (html, name, inner) => {
@@ -143,15 +160,21 @@ await (await import('esbuild')).build({
 });
 
 // CSS: ugrađen u <head> (bez render-blocking zahtjeva); putanje fontova su relativne na stranicu
-const css = (await readFile(file('assets/css/style.css'), 'utf8')).replaceAll('../fonts/', 'assets/fonts/').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = (await readFile(file('assets/css/style.css'), 'utf8')).replaceAll('../fonts/', '/assets/fonts/').replace(/\/\*[\s\S]*?\*\//g, '');
 
-let html = await readFile(file('index.html'), 'utf8');
-const app = renderApp();
-html = html.replace(/<html[^>]*>/, `<html lang="sr-Latn-ME"${webpOk ? ' data-img="webp"' : ''}>`);
-html = replaceBlock(html, 'head', `  ${head}`);
-html = replaceBlock(html, 'css', `  <style>${css}</style>`);
-html = replaceBlock(html, 'app', `  <div id="app" data-hash="${hash(app)}">${app}  </div>`);
-await writeFile(file('index.html'), html);
+// Početna se pravi za svaki jezik iz istog šablona (index.html sa build:* markerima):
+// / (crnogorski, piše se u index.html), /en/index.html i /ru/index.html.
+const template = await readFile(file('index.html'), 'utf8');
+for (const lang of blogLangs) {
+  const app = renderApp(lang);
+  let html = template.replace(/<html[^>]*>/, `<html lang="${HTML_LANG[lang]}"${webpOk ? ' data-img="webp"' : ''}>`);
+  html = replaceBlock(html, 'head', `  ${homeHead(lang)}`);
+  html = replaceBlock(html, 'css', `  <style>${css}</style>`);
+  html = replaceBlock(html, 'app', `  <div id="app" data-hash="${hash(app)}">${app}  </div>`);
+  const out = lang === 'sr' ? file('index.html') : file(`${homePath(lang).slice(1)}index.html`);
+  await mkdir(path.dirname(out), { recursive: true });
+  await writeFile(out, html);
+}
 
 // ---------- manifest ----------
 const manifest = {
@@ -185,7 +208,7 @@ for (const lang of blogLangs) {
 const alt = (pathFor) =>
   [...blogLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${esc(base + pathFor(l))}"/>`), `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(base + pathFor('sr'))}"/>`].join('\n');
 const entries = [
-  `  <url><loc>${esc(`${base}/`)}</loc></url>`,
+  ...blogLangs.map((l) => `  <url><loc>${esc(homeUrl(l))}</loc>\n${alt((x) => homePath(x))}\n  </url>`),
   `  <url><loc>${esc(`${base}/${c.footer.privacyHref}`)}</loc></url>`,
   ...blogLangs.map((l) => `  <url><loc>${esc(base + blogIndexPath(l))}</loc>\n${alt(blogIndexPath)}\n  </url>`),
   ...posts.flatMap((post) =>
