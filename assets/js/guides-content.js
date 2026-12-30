@@ -6,6 +6,7 @@
 //  Kartice znamenitosti na početnoj stranici vode ovamo (polje `guide` u content.js).
 // ============================================================
 import { posts, guideSlugs } from './blog-content.js';
+import { applySeo } from './blog-seo.js';
 
 const DATE = '2026-10-16';
 const img = (n) => ({ src: `assets/img/sight-${n}.jpg`, width: 1024, height: 768 });
@@ -363,4 +364,4 @@ const budva = {
 
 export const guides = [tivat, kotor, budva];
 /** Svi članci i vodiči (stranice bloga, sitemap, testovi). Početna koristi samo `posts`. */
-export const allPosts = [...posts, ...guides];
+export const allPosts = applySeo([...posts, ...guides]);

@@ -41,3 +41,63 @@ test('stranice imaju canonical, hreflang, članak i spisak', () => {
     }
   }
 });
+
+// ---------- SEO članci (Search Console: šta videti u Tivtu, tivat beaches, budva tivat) ----------
+import { readFileSync } from 'node:fs';
+import { seo } from '../assets/js/blog-seo.js';
+
+const SEO_IDS = Object.keys(seo);
+const decode = (s) => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
+const meta = (html, re) => decode(re.exec(html)?.[1] ?? '');
+
+test('SEO članci: naslov ≤ 60, opis ≤ 155, H1, 3–4 FAQ pitanja u sva tri jezika', () => {
+  assert.deepEqual(SEO_IDS.sort(), ['plaze-lustica', 'vodic-budva', 'vodic-tivat']);
+  for (const id of SEO_IDS) {
+    const p = posts.find((x) => x.id === id);
+    assert.ok(p.modified && p.related?.length === 3, `${id} modified/related`);
+    for (const l of blogLangs) {
+      const x = p[l];
+      assert.ok(x.seoTitle.length <= 60, `${id}/${l} naslov ${x.seoTitle.length}`);
+      assert.ok(x.description.length <= 155, `${id}/${l} opis ${x.description.length}`);
+      assert.ok(x.h1.trim());
+      assert.ok(x.faq.length >= 3 && x.faq.length <= 4, `${id}/${l} faq`);
+      for (const f of x.faq) assert.ok(f.q.trim().endsWith('?') && f.a.trim().length > 40, `${id}/${l} faq tekst`);
+    }
+    // naslov i opis su na svakom jeziku svoji (nema kopije srpskog u en/ru)
+    assert.equal(new Set(blogLangs.map((l) => p[l].seoTitle)).size, 3);
+    assert.equal(new Set(blogLangs.map((l) => p[l].description)).size, 3);
+  }
+});
+
+test('SEO članci: <title>, H1, FAQPage JSON-LD, hreflang, canonical i blok "Smještaj u Tivtu"', () => {
+  for (const id of SEO_IDS) {
+    const p = posts.find((x) => x.id === id);
+    for (const l of blogLangs) {
+      const html = renderPostPage(p, l, BASE);
+      const title = meta(html, /<title>([^<]*)<\/title>/);
+      assert.ok(title.startsWith(p[l].seoTitle) && title.length <= 60, `${id}/${l} title: ${title}`);
+      assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${id}/${l} jedan H1`);
+      assert.equal(meta(html, /<h1[^>]*>([^<]*)<\/h1>/), p[l].h1);
+      assert.equal(meta(html, /<meta name="description" content="([^"]*)"/), p[l].description);
+      assert.ok(html.includes(`<html lang="${{ sr: 'sr-Latn-ME', en: 'en', ru: 'ru' }[l]}"`));
+      assert.ok(html.includes(`rel="canonical" href="${BASE}${postPath(p, l)}"`));
+      for (const x of blogLangs) assert.ok(html.includes(`hreflang="${{ sr: 'sr-Latn-ME', en: 'en', ru: 'ru' }[x]}" href="${BASE}${postPath(p, x)}"`), `${id}/${l} hreflang ${x}`);
+      assert.ok(html.includes('hreflang="x-default"'));
+      // FAQPage JSON-LD i vidljiv FAQ imaju ista pitanja
+      const ld = JSON.parse(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/.exec(html)[1]);
+      const faq = ld.find((n) => n['@type'] === 'FAQPage');
+      assert.equal(faq.mainEntity.length, p[l].faq.length);
+      for (const f of p[l].faq) assert.ok(html.includes(`<dt class="font-bold">${f.q.replace(/&/g, '&amp;')}</dt>`), `${id}/${l} vidljivo pitanje`);
+      assert.equal(ld.find((n) => n['@type'] === 'Article').dateModified, p.modified);
+      // blok Smještaj: tri apartmana + srodni članci (3 kartice)
+      for (const apt of ['olive', 'lavanda', 'lemoni']) assert.ok(html.includes(`#apartman-${apt}"`), `${id}/${l} link ${apt}`);
+      assert.equal((html.match(/<article class="group flex flex-col">/g) ?? []).length, 3, `${id}/${l} srodni članci`);
+      for (const rid of p.related) assert.ok(html.includes(`href="${postPath(posts.find((x) => x.id === rid), l)}"`), `${id}/${l} srodni ${rid}`);
+    }
+  }
+});
+
+test('sidra apartmana iz bloka "Smještaj" postoje na početnoj stranici', () => {
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const apt of ['olive', 'lavanda', 'lemoni']) assert.ok(home.includes(`id="apartman-${apt}"`), apt);
+});

@@ -308,7 +308,7 @@ function apartments() {
         <div class="grid gap-6 md:grid-cols-3 md:gap-8 lg:gap-12">
           ${c.apartments
             .map(
-              (ap) => `<article class="group reveal block">
+              (ap) => `<article id="apartman-${esc(ap.id)}" class="group reveal block">
             <img src="${esc(ap.image.src)}" width="${ap.image.width}" height="${ap.image.height}" loading="lazy" decoding="async" alt="${esc(ap.image.alt)}" class="img-muted w-full">
             ${aptGallery(ap)}
             <h3 class="mt-5 flex items-center gap-3 font-sans text-xl font-bold text-ink">${
